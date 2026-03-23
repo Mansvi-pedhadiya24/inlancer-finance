@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <style>
+    @page {
+        size: A4;
+        margin: 10mm; /* Page boundary mate margin rakho */
+    }
+
+    body {
+        font-family: 'Helvetica', sans-serif;
+        color: #334155;
+        min-height: 250mm; /* A4 height mujab body ne moti rakho */
+        position: relative;
+    }
+
+    /* Centered Watermark logic */
+    body::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%); 
+        width: 500px; 
+        height: 500px;
+        background-image: url('file:///C:/Users/LENOVO/Desktop/Bank_app/frontend/src/assets/inlancer-icon-dark.png');
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: contain;
+        opacity: 0.20 ; 
+        z-index: -1;
+    }
+
+    .header {
+        border-bottom: 2px solid #f1f5f9;
+        padding-bottom: 15px;
+        margin-bottom: 20px;
+    }
+
+    .logo img { height: 40px; width: auto; }
+
+    .company-info { margin-top: 10px; }
+    .company-info p {
+        margin: 0;
+        font-size: 11px;
+        color: #64748b;
+    }
+
+    .user-info {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 30px;
+        margin-bottom: 20px;
+        font-size: 16px;
+        font-weight: 500;
+        border-bottom: 1px solid #eee; 
+        padding-bottom: 10px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid #e2e8f0;
+        /* background-color: rgba(255, 255, 255, 0.6);  */
+    }
+
+    td {
+        padding: 14px;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 14px;
+    }
+
+    .label {
+        font-weight: 600;
+        color: #475569;
+        width: 35%;
+        /* background-color: #f8fafc; */
+    }
+
+    .value { font-weight: bold; color: #0f172a; }
+
+    /* Footer Fix */
+    .footer {
+        bottom: 0; 
+        width: 100%;
+        font-size: 10px;
+        color: #94a3b8;
+        text-align: justify;
+        border-top: 1px solid #f1f5f9;
+        padding-top: 15px;
+        line-height: 1.4;
+    }
+</style>
+</head>
+<body>
+    <div class="header">
+    <div class="logo">
+        <img src="file:///C:/Users/LENOVO/Desktop/Bank_app/frontend/src/assets/inlancer-dark-logo.png" alt="Logo">
+    </div>
+    <div class="company-info">
+        <p>524 , RK Empire , Rajkot.</p>
+        <p>the.inlancer@gmail.com</p>
+        <p>+91 8776655443</p>
+    </div>
+</div>
+
+    <div class="user-info">
+        <span>{{ data.user_name }}</span>
+        <span>DATE: {{ data.date }}</span>
+    </div>
+
+    <table>
+        <tr><td class="label">Type</td><td class="value">{{ data.type }}</td></tr>
+        <tr><td class="label">Date</td><td class="value">{{ data.date }}</td></tr>
+        <tr><td class="label">Amount</td><td class="value">₹{{ data.amount }}</td></tr>
+        <tr><td class="label">Balance</td><td class="value">₹{{ data.balance }}</td></tr>
+        <tr><td class="label">From User</td><td class="value">{{ data.from_user }}</td></tr>
+        <tr><td class="label">To User</td><td class="value">{{ data.to_user }}</td></tr>
+        <tr><td class="label">Description</td><td class="value">{{ data.description }}</td></tr>
+        <tr><td class="label">Placed By - User Name</td><td class="value">{{ data.placed_by }}</td></tr>
+    </table>
+
+    <br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
+    <div class="footer">
+        The transaction information shown in this report is for reference only and should not be used for auditing or reconciliation. For official verification, please refer to the account statements issued by BankApp as per the applicable account Terms and Conditions.
+    </div>
+</body>
+</html>
