@@ -20,14 +20,14 @@ const ACCOUNT_TYPE_STYLES = {
   "loan account": { bg: "bg-[#E7F3FD]", text: "text-[#4A7CAF]", icon: <CreditCard size={14} />, border: "border-[#D1E5F9]" },
 };
 
-const chartData = [
-  { day: "10 Feb", balance: 500000 },
-  { day: "14 Feb", balance: 800000 },
-  { day: "18 Feb", balance: 1185000 },
-  { day: "22 Feb", balance: 900000 },
-  { day: "26 Feb", balance: 1000000 },
-  { day: "28 Feb", balance: 2134567 },
-];
+// const chartData = [
+//   { day: "10 Feb", balance: 500000 },
+//   { day: "14 Feb", balance: 800000 },
+//   { day: "18 Feb", balance: 1185000 },
+//   { day: "22 Feb", balance: 900000 },
+//   { day: "26 Feb", balance: 1000000 },
+//   { day: "28 Feb", balance: 2134567 },
+// ];
 
 export function UserDetailView({ user, onBack }) {
   const userId = user?.id;
