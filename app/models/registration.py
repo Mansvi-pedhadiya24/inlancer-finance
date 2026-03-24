@@ -12,6 +12,8 @@ class Registration(Base):
     email=Column(String(255),nullable=False)
     password=Column(String(255),nullable=False)
     status = Column(Integer, default=0)
+
+    role_id = Column(Integer, default=1)# 1 for Admin, 2 for user
     
     created_at=Column(DateTime,server_default=func.now(),nullable=False)
     updated_at=Column(DateTime,onupdate=func.now())

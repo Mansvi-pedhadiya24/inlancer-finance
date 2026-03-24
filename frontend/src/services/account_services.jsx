@@ -1,8 +1,9 @@
+const API = import.meta.env.VITE_API_URL;
 import axios from "axios";
 
-const API_BASE_URL = "http://127.0.0.1:8001/account";
+const API_BASE_URL = `${API}/account`;
 
-const API_URL = "http://127.0.0.1:8001/sub-accounts/sub-accounts";
+const API_URL = `${API}/sub-accounts/sub-accounts`;
 
 const getAuthHeader = () => {
   const token = localStorage.getItem("token");

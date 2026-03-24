@@ -186,7 +186,6 @@ def get_transaction_history(db: Session, account_id: int = None, page: int = 1, 
 
 
 # sub_acc wise history 
-
 def get_sub_account_history(db: Session, sub_id: int, page: int = 1, limit: int = 10):
     SenderUser = aliased(UserAccount)
     ReceiverUser = aliased(UserAccount)
@@ -220,7 +219,7 @@ def get_sub_account_history(db: Session, sub_id: int, page: int = 1, limit: int 
         
     return {"transactions": formatted_data, "total": total_count}
 
-# download report
+# download report(pdf)
 def get_transaction_for_pdf(db: Session, transaction_id: int):
     SenderUser = aliased(UserAccount)
     ReceiverUser = aliased(UserAccount)
@@ -244,7 +243,7 @@ def get_transaction_for_pdf(db: Session, transaction_id: int):
 
     t = result[0]
     return {
-        "id": f"{t.id:03}", # 001 format
+        "id": f"{t.id:03}", 
         "user_name": result.sender_name or result.receiver_name or "System",
         "date": t.date.strftime("%d %b %Y"),
         "type": "Withdraw" if t.type == 1 else "Deposit" if t.type == 2 else "Transfer",
@@ -253,5 +252,5 @@ def get_transaction_for_pdf(db: Session, transaction_id: int):
         "from_user": f"{result.sender_name} - {result.from_bank}" if result.from_bank else (result.sender_name or "-"),
         "to_user": f"{result.receiver_name} - {result.to_bank}" if result.to_bank else (result.receiver_name or "-"),
         "description": t.details or "N/A",
-        "placed_by": "Admin", # Or fetch from actual user session
+        "placed_by": "Admin", 
     }

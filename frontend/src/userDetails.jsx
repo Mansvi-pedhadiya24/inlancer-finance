@@ -9,6 +9,7 @@ import { AddSubAccountDialog } from "@/addSubaccount";
 import { userAccountService } from "@/services/user_account_services";
 import { useUserAccounts } from "@/hooks/user_account";
 import { transactionService } from "@/services/transaction_services";
+import { AddTransactionModal } from "./addTransaction";
 
 const ACCOUNT_TYPE_STYLES = {
   "Bank Account": { bg: "bg-[#FDFBE7]", text: "text-[#A18F2F]", icon: <Landmark size={14} />, border: "border-[#F0E9B1]" },
@@ -34,6 +35,8 @@ export function UserDetailView({ user, onBack }) {
   const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false);
   const [performance, setPerformance] = useState({ total_deposit: 0, total_withdraw: 0, net_balance: 0 });
   const { accountMasters, assignNewAccount, refreshAccounts } = useUserAccounts(userId);
+  const [isTransactionOpen, setIsTransactionOpen] = useState(false);
+
 
 
   // Hooks
@@ -41,11 +44,12 @@ export function UserDetailView({ user, onBack }) {
   const { subAccounts, loading, refresh } = useSubAccounts(userId);
   const grandTotal = subAccounts?.reduce((sum, sub) => sum + (Number(sub.balance) || 0), 0) || 0;
 
+  const API = import.meta.env.VITE_API_URL;
   useEffect(() => {
     const fetchPerformance = async () => {
       if (!userId) return;
       try {
-        const response = await fetch(`http://127.0.0.1:8001/sub-accounts/sub-accounts/performance-summary/${userId}`);
+        const response = await fetch(`${API}/sub-accounts/sub-accounts/performance-summary/${userId}`);
         const data = await response.json();
         setPerformance(data);
       } catch (error) {
@@ -278,7 +282,10 @@ export function UserDetailView({ user, onBack }) {
                   </div>
                 </div>
 
-                <Button className="bg-black text-white rounded-xl h-10 px-5 text-[11px] font-bold flex gap-2">
+                <Button
+                  onClick={() => setIsTransactionOpen(true)}
+                  className="bg-black text-white rounded-xl h-10 px-5 text-[11px] font-bold flex gap-2"
+                >
                   <Plus size={14} /> Add Transaction
                 </Button>
               </div>
@@ -357,7 +364,7 @@ export function UserDetailView({ user, onBack }) {
             <div className="bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm mt-6">
               <div className="flex justify-between items-center mb-4">
                 <h3 className="font-bold text-sm text-slate-800">
-                 Total Accounts
+                  Total Accounts
                 </h3>
                 <p className="text-[10px] text-slate-400 font-medium italic">Real-time data</p>
               </div>
@@ -403,126 +410,138 @@ export function UserDetailView({ user, onBack }) {
               </div>
 
               <p className="text-center text-[12px] text-slate-400 mt-4">
-                Balance Trend across the curren month
+                Balance Trend across the current month
               </p>
             </div>
           </div>
-          </div>
-
-          {/* COLUMN 3: Profile & Accounts */}
-          <div className="col-span-2 p-5 bg-white border-l border-slate-100 min-h-screen flex flex-col">
-            <div className="flex items-center gap-3 py-4 mb-6">
-              <div className="h-12 w-12 bg-slate-100 rounded-full border border-slate-200 overflow-hidden shrink-0">
-                <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${user?.first_name}`} alt="avatar" />
-              </div>
-              <div className="flex flex-col">
-                <h2 className="font-bold text-slate-800 text-[13px] leading-tight">{user?.first_name} {user?.last_name}</h2>
-                <p className="text-[10px] text-slate-400 font-medium">{user?.last_seen}</p>
-              </div>
-            </div>
-
-            <Button
-              className="w-full bg-black text-white hover:bg-slate-800 rounded-xl h-9 text-[11px] font-bold mb-8 gap-2"
-              onClick={() => setIsAssignDialogOpen(true)}
-            >
-              <Plus size={14} /> Assign Account
-            </Button>
-
-            <Dialog open={isAssignDialogOpen} onOpenChange={setIsAssignDialogOpen}>
-              <DialogContent className="sm:max-w-[400px] rounded-3xl bg-white p-8">
-                <DialogHeader>
-                  <DialogTitle className="text-xl font-bold text-center">Assign Account</DialogTitle>
-                </DialogHeader>
-
-                <form onSubmit={handleAssignSubmit} className="space-y-6 pt-4">
-                  <div className="space-y-2">
-                    <label className="text-[11px] font-bold text-slate-500 uppercase ml-1">Account Type</label>
-                    <select
-                      name="ac_id"
-                      required
-                      className="w-full h-12 rounded-xl border border-slate-100 bg-slate-50 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-black cursor-pointer"
-                    >
-                      <option value="">Select account type</option>
-                      {Array.isArray(accountMasters) && accountMasters.length > 0 ? (
-                        accountMasters.map((master) => (
-                          <option key={master.id} value={master.id}>
-                            {master.name}
-                          </option>
-                        ))
-                      ) : (
-                        <option disabled>No accounts found</option>
-                      )}
-                    </select>
-                  </div>
-
-                  <Button type="submit" className="w-full bg-black text-white h-12 rounded-xl font-bold hover:bg-slate-800 transition-all">
-                    Assign Account
-                  </Button>
-                </form>
-              </DialogContent>
-            </Dialog>
-
-            <div className="flex-1 space-y-3">
-              <h4 className="text-[11px] font-black text-slate-800 uppercase tracking-tight px-1">Accounts</h4>
-              <div className="space-y-3">
-
-                {accountTypes?.length > 0 ? (
-                  accountTypes.map((type) => {
-                    const style = ACCOUNT_TYPE_STYLES[type.name] || ACCOUNT_TYPE_STYLES["Bank Account"];
-                    const isActive = Number(selectedAccountId) === Number(type.id)
-                    const totalBalance = subAccounts
-                      .filter(sub => Number(sub.ac_id) === Number(type.id))
-                      .reduce((sum, sub) => sum + (Number(sub.balance) || 0), 0);
-
-
-                    return (
-                      <div
-                        key={type.id}
-                        onClick={() => {
-                          console.log("Selected Id:", type.id);
-                          setSelectedAccountId(type.id)
-                        }}
-
-                        className={`p-4 ${style.bg} border ${style.border} rounded-[1.2rem] flex flex-col gap-2`}>
-                        <span className="text-[10px] font-bold text-slate-600 uppercase">{type.name}</span>
-                        <div className="flex items-baseline gap-1">
-                          <span className={`text-base font-black ${style.text}`}>₹</span>
-                          <span className={`text-lg font-black tracking-tight ${style.text}`}>
-                            {totalBalance.toLocaleString('en-IN')}
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })
-                ) : (
-                  <p className="text-center text-xs text-slate-400">No accounts assigned</p>
-                )}
-              </div>
-            </div>
-
-            <div className="bg-slate-200 p-4 rounded-[2rem] border border-100 shadow-sm mt-6">
-              <div className="bg-slate-200 p-4 rounded-2xl">
-                <p className="text-[10px] font-bold text-slate-400 uppercase mb-1">Total Balance</p>
-                <div className="flex items-baseline gap-1">
-                  <span className="text-sm font-black text-slate-900">₹</span>
-                  <span className="text-xl font-bold text-slate-800 tracking-tight">
-                    {grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* MODALS */}
-          <AddSubAccountDialog
-            isOpen={isDialogOpen}
-            onClose={() => setIsDialogOpen(false)}
-            userId={userId}
-            selectedAccountId={selectedAccountId}
-            onRefresh={refresh}
-          />
-
         </div>
+
+        {/* COLUMN 3: Profile & Accounts */}
+        <div className="col-span-2 p-5 bg-white border-l border-slate-100 min-h-screen flex flex-col">
+          <div className="flex items-center gap-3 py-4 mb-6">
+            <div className="h-12 w-12 bg-slate-100 rounded-full border border-slate-200 overflow-hidden shrink-0">
+              <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${user?.first_name}`} alt="avatar" />
+            </div>
+            <div className="flex flex-col">
+              <h2 className="font-bold text-slate-800 text-[13px] leading-tight">{user?.first_name} {user?.last_name}</h2>
+              <p className="text-[10px] text-slate-400 font-medium">{user?.last_seen}</p>
+            </div>
+          </div>
+
+          <Button
+            className="w-full bg-black text-white hover:bg-slate-800 rounded-xl h-9 text-[11px] font-bold mb-8 gap-2"
+            onClick={() => setIsAssignDialogOpen(true)}
+          >
+            <Plus size={14} /> Assign Account
+          </Button>
+
+          <Dialog open={isAssignDialogOpen} onOpenChange={setIsAssignDialogOpen}>
+            <DialogContent className="sm:max-w-[400px] rounded-3xl bg-white p-8">
+              <DialogHeader>
+                <DialogTitle className="text-xl font-bold text-center">Assign Account</DialogTitle>
+              </DialogHeader>
+
+              <form onSubmit={handleAssignSubmit} className="space-y-6 pt-4">
+                <div className="space-y-2">
+                  <label className="text-[11px] font-bold text-slate-500 uppercase ml-1">Account Type</label>
+                  <select
+                    name="ac_id"
+                    required
+                    className="w-full h-12 rounded-xl border border-slate-100 bg-slate-50 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-black cursor-pointer"
+                  >
+                    <option value="">Select account type</option>
+                    {Array.isArray(accountMasters) && accountMasters.length > 0 ? (
+                      accountMasters.map((master) => (
+                        <option key={master.id} value={master.id}>
+                          {master.name}
+                        </option>
+                      ))
+                    ) : (
+                      <option disabled>No accounts found</option>
+                    )}
+                  </select>
+                </div>
+
+                <Button type="submit" className="w-full bg-black text-white h-12 rounded-xl font-bold hover:bg-slate-800 transition-all">
+                  Assign Account
+                </Button>
+              </form>
+            </DialogContent>
+          </Dialog>
+
+          <div className="flex-1 space-y-3">
+            <h4 className="text-[11px] font-black text-slate-800 uppercase tracking-tight px-1">Accounts</h4>
+            <div className="space-y-3">
+
+              {accountTypes?.length > 0 ? (
+                accountTypes.map((type) => {
+                  const style = ACCOUNT_TYPE_STYLES[type.name] || ACCOUNT_TYPE_STYLES["Bank Account"];
+                  const isActive = Number(selectedAccountId) === Number(type.id)
+                  const totalBalance = subAccounts
+                    .filter(sub => Number(sub.ac_id) === Number(type.id))
+                    .reduce((sum, sub) => sum + (Number(sub.balance) || 0), 0);
+
+
+                  return (
+                    <div
+                      key={type.id}
+                      onClick={() => {
+                        console.log("Selected Id:", type.id);
+                        setSelectedAccountId(type.id)
+                      }}
+
+                      className={`p-4 ${style.bg} border ${style.border} rounded-[1.2rem] flex flex-col gap-2`}>
+                      <span className="text-[10px] font-bold text-slate-600 uppercase">{type.name}</span>
+                      <div className="flex items-baseline gap-1">
+                        <span className={`text-base font-black ${style.text}`}>₹</span>
+                        <span className={`text-lg font-black tracking-tight ${style.text}`}>
+                          {totalBalance.toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <p className="text-center text-xs text-slate-400">No accounts assigned</p>
+              )}
+            </div>
+          </div>
+
+          <div className="bg-slate-200 p-4 rounded-[2rem] border border-100 shadow-sm mt-6">
+            <div className="bg-slate-200 p-4 rounded-2xl">
+              <p className="text-[10px] font-bold text-slate-400 uppercase mb-1">Total Balance</p>
+              <div className="flex items-baseline gap-1">
+                <span className="text-sm font-black text-slate-900">₹</span>
+                <span className="text-xl font-bold text-slate-800 tracking-tight">
+                  {grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* MODALS */}
+        <AddSubAccountDialog
+          isOpen={isDialogOpen}
+          onClose={() => setIsDialogOpen(false)}
+          userId={userId}
+          selectedAccountId={selectedAccountId}
+          onRefresh={refresh}
+        />
+
+    
+        <AddTransactionModal
+          isOpen={isTransactionOpen}
+          onClose={() => setIsTransactionOpen(false)}
+          onRefresh={() => {
+            refresh(); 
+          }}
+          selectedUserId={userId}
+          selectedUserName={`${user?.first_name} ${user?.last_name}`}
+          initialSubAccountId={selectedSubId} 
+        />
+
       </div>
-      );
+    </div>
+  );
 }

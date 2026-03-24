@@ -18,11 +18,13 @@ export default function Forgotpassword() {
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  const API = import.meta.env.VITE_API_URL;
+
   const handleRequestOTP = async (e) => {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await axios.post("http://127.0.0.1:8001/users/users/forgot-password-otp", { email });
+      const res = await axios.post(`${API}/users/users/forgot-password-otp`, { email });
       if (res.data.status) {
         setStep(2);
         toast({ title: "OTP Sent!", description: "Please check your email." });
@@ -38,7 +40,7 @@ export default function Forgotpassword() {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await axios.post("http://127.0.0.1:8001/users/users/reset-password-otp", {
+      const res = await axios.post(`${API}/users/users/reset-password-otp`, {
         email,
         otp,
         new_password: newPassword

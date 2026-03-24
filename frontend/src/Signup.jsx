@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Loader2 } from "lucide-react";
-import logoImg from '@/assets/inlancer-icon-dark.png'; // Tamara logo no path
+import logoImg from '@/assets/inlancer-icon-dark.png'; 
 
 function Signup() {
   const [formData, setFormData] = useState({
@@ -19,11 +19,13 @@ function Signup() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
+  const API = import.meta.env.VITE_API_URL;
+
   const handleSubmit = async (e) => {    
     e.preventDefault();
     setLoading(true);
     try {
-      const response = await axios.post('http://127.0.0.1:8001/users/users/registration', formData);
+      const response = await axios.post(`${API}/users/users/registration`, formData);
       if (response.status === 200 || response.status === 201) {
         alert("Registration Successful! Please Login.");
         navigate('/login'); 

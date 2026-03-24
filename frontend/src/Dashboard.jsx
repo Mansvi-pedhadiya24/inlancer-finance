@@ -86,7 +86,7 @@ export default function Dashboard() {
   const weeklyPieData = [
     { name: 'Deposit', value: Number(stats?.total_deposit || 0), color: '#504d4d' },
     { name: 'Withdrawal', value: Number(stats?.total_withdraw || 0), color: '#6f7783' },
-    { name: 'Transfer', value: Number(stats?.net_balance || 0) * 0.1, color: '#abc2e0' },
+    { name: 'net balance', value: Number(stats?.net_balance || 0) * 0.1, color: '#abc2e0' },
   ];
 
   if (statsLoading || transLoading) return <div className="p-10 text-center font-bold text-slate-400 italic">Loading Dashboard...</div>;

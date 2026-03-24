@@ -120,6 +120,7 @@ def registration(db: Session, user_data: UserRegistration):
         email=user_data.email,
         password=hash_password(user_data.password),
         status=user_data.status,
+        role_id=user_data.role_id
     )
     db.add(db_user) 
     db.commit()    

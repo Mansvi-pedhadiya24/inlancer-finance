@@ -106,7 +106,7 @@ export function AddTransactionModal({ isOpen, onClose, onRefresh }) {
                         </SelectItem>
                       ))
                     ) : (
-                      <SelectItem value="no-receiver-banks" disabled>No accounts found</SelectItem>
+                      <SelectItem value="no-receiver-banks" disabled>No Accounts Found</SelectItem>
                     )}
                   </SelectContent>
 

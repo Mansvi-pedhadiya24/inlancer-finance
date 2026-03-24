@@ -64,6 +64,7 @@ class UserRegistration(BaseModel):
     email:EmailStr
     password:str
     status:int
+    role_id:int
 
 class RegistrationResponse(BaseModel):
     id:int

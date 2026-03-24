@@ -10,7 +10,8 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Eye } from "lucide-react";
 
-const API_BASE_URL = "http://127.0.0.1:8001/User_Account";
+const API = import.meta.env.VITE_API_URL;
+const API_BASE_URL = `${API}/User_Account`;
 
 export default function UserAccount() {
   const [searchParams] = useSearchParams();

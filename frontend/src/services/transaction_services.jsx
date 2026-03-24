@@ -1,9 +1,10 @@
+const API = import.meta.env.VITE_API_URL;
 import axios from "axios";
 
-const API = axios.create({ baseURL: "http://127.0.0.1:8001/transaction" });
+const API_URL = axios.create({ baseURL: `${API}/transaction` });
 
 
-API.interceptors.request.use((config) => {
+API_URL.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
@@ -12,14 +13,14 @@ API.interceptors.request.use((config) => {
 export const transactionService = {
 
   getHistory: async (accountId,params) => {
-  const res = await API.get(`/history/${accountId}`, {
+  const res = await API_URL.get(`/history/${accountId}`, {
     params:params
   });
   return res.data; 
 },
 
   getSubHistory: async (subId, params) => {
-      const res = await API.get(`/sub-history/${subId}`, {
+      const res = await API_URL.get(`/sub-history/${subId}`, {
         params: params 
       });
       return res.data;
@@ -34,7 +35,7 @@ export const transactionService = {
       amount: parseFloat(data.amount),
       details: data.details
     };
-    return API.post("/transfer", payload);
+    return API_URL.post("/transfer", payload);
   },
 
  deposit: (data) => {
@@ -47,7 +48,7 @@ export const transactionService = {
       formData.append("sub_id", data.sub_id);
     }
 
-    return API.post("/deposit", formData);
+    return API_URL.post("/deposit", formData);
  },
 
 withdraw: (data) => {
@@ -60,21 +61,21 @@ withdraw: (data) => {
     formData.append("sub_id", data.sub_id);
   }
 
-  return API.post("/withdraw", formData);
+  return API_URL.post("/withdraw", formData);
 },
   
 getRecent: async (limit = 5) => {
-  const res = await API.get(`/recent?limit=${limit}`);
+  const res = await API_URL.get(`/recent?limit=${limit}`);
     return res.data; 
 },
 
-getAnalytics: (period = "weekly") => API.get(`/analytics?period=${period}`),
+getAnalytics: (period = "weekly") => API_URL.get(`/analytics?period=${period}`),
 };
 
 
 export const downloadTransactionReport = async (transactionId) => {
   try {
-    const response = await API.get(`/download-report/${transactionId}`, {
+    const response = await API_URL.get(`/download-report/${transactionId}`, {
       responseType: 'blob',
     });
 

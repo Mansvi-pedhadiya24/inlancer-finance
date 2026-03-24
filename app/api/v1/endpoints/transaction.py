@@ -245,6 +245,7 @@ print(f"Searching templates in: {os.path.abspath(templates_path)}")
 
 env = Environment(loader=FileSystemLoader(templates_path))
 
+# report download(pdf)
 @router.get("/download-report/{transaction_id}")
 def download_transaction_pdf(transaction_id: int, db: Session = Depends(get_db)):
     
